@@ -1,0 +1,19 @@
+# Virtual Environment
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+
+# Data
+data/
