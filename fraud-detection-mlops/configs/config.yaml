@@ -1,0 +1,54 @@
+azure:
+  storage_account_name: "yourStorageAccount"
+  container_name: "fraud-detection"
+  raw_path: "raw/ieee-cis"
+  processed_path: "processed/features"
+  model_path: "models"
+
+data:
+  train_transaction: "train_transaction.csv"
+  train_identity: "train_identity.csv"
+  test_transaction: "test_transaction.csv"
+  test_identity: "test_identity.csv"
+  target_column: "isFraud"
+  join_key: "TransactionID"
+
+feature_engineering:
+  rolling_windows: [1, 6, 24]        # hours
+  categorical_cols:
+    - "ProductCD"
+    - "card4"
+    - "card6"
+    - "P_emaildomain"
+    - "R_emaildomain"
+    - "DeviceType"
+    - "DeviceInfo"
+  high_cardinality_threshold: 50
+  max_null_ratio: 0.9                 # drop columns with >90% nulls
+
+training:
+  test_size: 0.2
+  random_state: 42
+  scale_pos_weight: 30               # handles class imbalance (~2.4% fraud)
+  model_params:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+
+mlflow:
+  experiment_name: "fraud-detection"
+  model_name: "fraud-classifier"
+  tracking_uri: "azureml://..."      # replace with your Azure ML tracking URI
+
+serving:
+  host: "0.0.0.0"
+  port: 8000
+  model_stage: "Production"
+  confidence_threshold: 0.5
+
+monitoring:
+  psi_threshold: 0.2                 # Population Stability Index alert threshold
+  accuracy_drop_threshold: 0.05      # retrain trigger if AUC drops by this much
+  monitoring_window_days: 7
